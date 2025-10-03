@@ -1,0 +1,299 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Password Protected Page</title>
+    <style>
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        #dialogText {
+            color: white;
+            background-color: #333333;
+        }
+        
+        #dialogWrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: table;
+            background-color: #EEEEEE;
+        }
+        
+        #dialogWrapCell {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        #mainDialog {
+            max-width: 400px;
+            margin: 5px;
+            border: solid #AAAAAA 1px;
+            border-radius: 10px;
+            box-shadow: 3px 3px 5px 3px #AAAAAA;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #FFFFFF;
+            overflow: hidden;
+            text-align: left;
+        }
+        #mainDialog > * {
+            padding: 10px 30px;
+        }
+        #passArea {
+            padding: 20px 30px;
+            background-color: white;
+        }
+        #passArea > * {
+            margin: 5px auto;
+        }
+        #pass {
+            width: 100%;
+            height: 40px;
+            font-size: 30px;
+        }
+        
+        #messageWrapper {
+            float: left;
+            vertical-align: middle;
+            line-height: 30px;
+        }
+        
+        .notifyText {
+            display: none;
+        }
+        
+        #invalidPass {
+            color: red;
+        }
+        
+        #success {
+            color: green;
+        }
+        
+        #submitPass {
+            font-size: 20px;
+            border-radius: 5px;
+            background-color: #E7E7E7;
+            border: solid gray 1px;
+            float: right;
+            cursor: pointer;
+        }
+        #contentFrame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #attribution {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+        #attribution, #attribution a {
+            color: #999;
+        }
+        .error {
+            display: none;
+            color: red;
+        }
+    </style>
+  </head>
+  <body>
+    <iframe id="contentFrame" frameBorder="0" allowfullscreen></iframe>
+    <div id="dialogWrap">
+        <div id="dialogWrapCell">
+            <div id="mainDialog">
+                <div id="dialogText">This page is password protected.</div>
+                <div id="passArea">
+                    <p id="passwordPrompt">Password</p>
+                    <input id="pass" type="password" name="pass" autofocus>
+                    <div>
+                        <span id="messageWrapper">
+                            <span id="invalidPass" class="error">Sorry, please try again.</span>
+                            <span id="trycatcherror" class="error">Sorry, something went wrong.</span>
+                            <span id="success" class="notifyText">Success!</span>
+                            &nbsp;
+                        </span>
+                        <button id="submitPass" type="button">Submit</button>
+                        <div style="clear: both;"></div>
+                    </div>
+                </div>
+                <div id="securecontext" class="error">
+                    <p>
+                        Sorry, but password protection only works over a secure connection. Please load this page via HTTPS.
+                    </p>
+                </div>
+                <div id="nocrypto" class="error">
+                    <p>
+                        Your web browser appears to be outdated. Please visit this page using a modern browser.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="attribution">
+        Protected by <a href="https://www.maxlaumeister.com/pagecrypt/">PageCrypt</a>
+    </div>
+    <script>
+    (function() {
+
+        var pl = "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";
+        
+        var submitPass = document.getElementById('submitPass');
+        var passEl = document.getElementById('pass');
+        var invalidPassEl = document.getElementById('invalidPass');
+        var trycatcherror = document.getElementById('trycatcherror');
+        var successEl = document.getElementById('success');
+        var contentFrame = document.getElementById('contentFrame');
+        
+        // Sanity checks
+
+        if (pl === "") {
+            submitPass.disabled = true;
+            passEl.disabled = true;
+            alert("This page is meant to be used with the encryption tool. It doesn't work standalone.");
+            return;
+        }
+
+        if (!isSecureContext) {
+            document.querySelector("#passArea").style.display = "none";
+            document.querySelector("#securecontext").style.display = "block";
+            return;
+        }
+
+        if (!crypto.subtle) {
+            document.querySelector("#passArea").style.display = "none";
+            document.querySelector("#nocrypto").style.display = "block";
+            return;
+        }
+        
+        function str2ab(str) {
+            var ustr = atob(str);
+            var buf = new ArrayBuffer(ustr.length);
+            var bufView = new Uint8Array(buf);
+            for (var i=0, strLen=ustr.length; i < strLen; i++) {
+                bufView[i] = ustr.charCodeAt(i);
+            }
+            return bufView;
+        }
+
+        async function deriveKey(salt, password) {
+            const encoder = new TextEncoder()
+            const baseKey = await crypto.subtle.importKey(
+                'raw',
+                encoder.encode(password),
+                'PBKDF2',
+                false,
+                ['deriveKey'],
+            )
+            return await crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+                baseKey,
+                { name: 'AES-GCM', length: 256 },
+                true,
+                ['decrypt'],
+            )
+        }
+        
+        async function doSubmit(evt) {
+            submitPass.disabled = true;
+            passEl.disabled = true;
+
+            let iv, ciphertext, key;
+            
+            try {
+                var unencodedPl = str2ab(pl);
+
+                const salt = unencodedPl.slice(0, 32)
+                iv = unencodedPl.slice(32, 32 + 16)
+                ciphertext = unencodedPl.slice(32 + 16)
+
+                key = await deriveKey(salt, passEl.value);
+            } catch (e) {
+                trycatcherror.style.display = "inline";
+                console.error(e);
+                return;
+            }
+
+            try {
+                const decryptedArray = new Uint8Array(
+                    await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext)
+                );
+
+                let decrypted = new TextDecoder().decode(decryptedArray);
+
+                if (decrypted === "") throw "No data returned";
+
+                const basestr = '<base href="." target="_top">';
+                const anchorfixstr = `
+                    <script>
+                        Array.from(document.links).forEach((anchor) => {
+                            const href = anchor.getAttribute("href");
+                            if (href.startsWith("#")) {
+                                anchor.addEventListener("click", function(e) {
+                                    e.preventDefault();
+                                    const targetId = this.getAttribute("href").substring(1);
+                                    const targetEl = document.getElementById(targetId);
+                                    targetEl.scrollIntoView();
+                                });
+                            }
+                        });
+                    <\/script>
+                `;
+                
+                // Set default iframe link targets to _top so all links break out of the iframe
+                if (decrypted.includes("<head>")) decrypted = decrypted.replace("<head>", "<head>" + basestr);
+                else if (decrypted.includes("<!DOCTYPE html>")) decrypted = decrypted.replace("<!DOCTYPE html>", "<!DOCTYPE html>" + basestr);
+                else decrypted = basestr + decrypted;
+
+                // Fix fragment links
+                if (decrypted.includes("</body>")) decrypted = decrypted.replace("</body>", anchorfixstr + '</body>');
+                else if (decrypted.includes("</html>")) decrypted = decrypted.replace("</html>", anchorfixstr + '</html>');
+                else decrypted = decrypted + anchorfixstr;
+                
+                contentFrame.srcdoc = decrypted;
+                
+                successEl.style.display = "inline";
+                setTimeout(function() {
+                    dialogWrap.style.display = "none";
+                }, 1000);
+            } catch (e) {
+                invalidPassEl.style.display = "inline";
+                passEl.value = "";
+                submitPass.disabled = false;
+                passEl.disabled = false;
+                console.error(e);
+                return;
+            }
+        }
+        
+        submitPass.onclick = doSubmit;
+        passEl.onkeypress = function(e){
+            if (!e) e = window.event;
+            var keyCode = e.keyCode || e.which;
+            invalidPassEl.style.display = "none";
+            if (keyCode == '13'){
+              // Enter pressed
+              doSubmit();
+              return false;
+            }
+        }
+    })();
+    </script>
+  </body>
+</html>

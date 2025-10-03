@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search or URL Redirect</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        h1 {
+            color: #e0e0e0;
+        }
+
+        input {
+            background-color: #333;
+            color: #fff;
+            border: 2px solid #555;
+            border-radius: 5px;
+            padding: 10px;
+            width: 250px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #6200ea;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #3700b3;
+        }
+
+        .container {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Enter a URL or Search Term</h1>
+        <input id="inputField" type="text" placeholder="URL or search term..." />
+        <br/>
+        <button onclick="handleInput()">Go</button>
+    </div>
+
+    <script>
+        function handleInput() {
+            const input = document.getElementById('inputField').value.trim();
+            
+            if (input) {
+                // If input is a valid URL (basic check)
+                if (isValidUrl(input)) {
+                    window.location.href = input; // Open the URL in the same tab
+                } else {
+                    const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(input)}`;
+                    window.location.href = searchUrl; // Open Bing search in the same tab
+                }
+            }
+        }
+
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>
